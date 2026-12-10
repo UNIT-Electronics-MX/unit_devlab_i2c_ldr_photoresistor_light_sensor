@@ -17,7 +17,7 @@ The module also includes a dedicated header for direct access to the **raw senso
 
 ### Quick Setup
 
-[<img src="https://img.shields.io/badge/Product%20Wiki-blue?style=for-the-badge" alt="Product Wiki">]()
+[<img src="https://img.shields.io/badge/Hardware%20Support-blue?style=for-the-badge" alt="Hardware Support">](https://unit-electronics-mx.github.io/unit_devlab_i2c_ldr_photoresistor_light_sensor/)
 [<img src="https://img.shields.io/badge/Datasheet-green?style=for-the-badge" alt="Datasheet">](docs/hardware/unit_product_reference_v_1_1_0_ue0164_i2c_ldr_photoresistor_light_sensor.pdf)
 [<img src="https://img.shields.io/badge/Buy%20Now-orange?style=for-the-badge" alt="Buy Now">]()
 [<img src="https://img.shields.io/badge/Getting%20Started-purple?style=for-the-badge" alt="Getting Started">](software/README.md)
