@@ -45,7 +45,7 @@ are connected. The following table is informational guidance.
 | Characterizing or comparing the sensor with an instrument | Direct analog | The analog sensor signal is available independently of the I2C interface |
 | Cross-checking the digital reading against an external measurement | Both | Both modes observe the same sensor path |
 
-### **3.3 Digital Light Measurement** {.page-break}
+### **3.3 Digital Light Measurement**
 
 The onboard ADC produces an unsigned 12-bit value. Whether the value rises or
 falls with more light depends on which end of the voltage divider carries the
@@ -74,7 +74,7 @@ The result is a relative ADC reading, not a calibrated lux measurement.
 Quantitative lux measurements require calibration in the final enclosure and
 optical arrangement.
 
-### **3.4 I2C Communication Model** {.page-break}
+### **3.4 I2C Communication Model**
 
 The I2C host always initiates communication. The 7-bit I2C address selects the
 module, while the one-byte DDP selector identifies the requested function.
@@ -126,7 +126,7 @@ The I2C address, averaging selection, and pulse duration are retained after a
 power cycle. Changing a stored value should be an occasional configuration
 operation rather than part of the normal measurement loop.
 
-### **3.6 Arduino Library Functions** {.page-break}
+### **3.6 Arduino Library Functions**
 
 The `DevLab_GT365xx` class combines two layers into single calls. DevLab
 Interface manages the I2C bus: start-up, bus recovery, transactions, and the
@@ -194,7 +194,7 @@ Two expansion pads are reserved and have no current user function. The I2C
 disable bridge is intended for applications that require the analog path
 without active I2C operation; remove power before cutting or restoring it.
 
-### **3.9 Correlating Direct and I2C Measurements** {.page-break}
+### **3.9 Correlating Direct and I2C Measurements**
 
 The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes it directly, while the onboard ADC and averaging window produce the DDP sample. Compare the two at stable light levels before evaluating step response.
 
