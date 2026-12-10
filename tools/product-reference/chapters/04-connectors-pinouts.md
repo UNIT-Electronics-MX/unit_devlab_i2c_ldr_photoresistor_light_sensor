@@ -6,7 +6,7 @@ before wiring.
 
 ### **4.1 Released Pinout** {.section-page}
 
-![UE0164 LDR Photoresistor Light Sensor pinout, top and bottom views.](../../../hardware/resources/unit_pinout_v_1_0_ue0164_i2c_ldr_photoresistor_light_sensor_en.png){width=5.8in}
+![UE0164 LDR Photoresistor Light Sensor pinout, top and bottom views.](../../../hardware/resources/unit_pinout_v_1_0_ue0164_i2c_ldr_photoresistor_light_sensor_en.png){width=5.4in}
 
 **Figure 4.1 — UE0164 pinout, English version.** The Spanish version is linked
 in Section 8.

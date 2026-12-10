@@ -13,7 +13,7 @@ through DevLab Device Protocol (DDP) v1.0.
 
 Ambient light changes the GT36537 LDR resistance, and the voltage divider turns that change into the analog sensor signal. This signal follows two paths: direct analog access at the `SIG` pad (Path 1), and acquisition by the controller ADC for digital access over I2C (Path 2). The product-specific topology and pinout drawings are linked in Chapters 4, 6, and 8.
 
-![](../assets/functional_block_diagram.png){width=7.1in}
+![](../assets/functional_block_diagram.png){width=6in}
 
 **Figure 3.1 — Functional block diagram.** `SIG` names the physical pad; the
 analog sensor signal is the voltage it carries. The `SNS` (JP5) and `I2C` (JP1)
@@ -80,7 +80,7 @@ The I2C host always initiates communication. The 7-bit I2C address selects the
 module, while the one-byte DDP selector identifies the requested function.
 These are independent values.
 
-![](../assets/ddp_operation.png){width=7.1in}
+![](../assets/ddp_operation.png){width=6in}
 
 **Figure 3.2 — DDP command and response over I2C.** The host writes one DDP
 selector, issues STOP, waits 2–5 ms, and then reads the documented number of
@@ -193,3 +193,17 @@ replacement.
 Two expansion pads are reserved and have no current user function. The I2C
 disable bridge is intended for applications that require the analog path
 without active I2C operation; remove power before cutting or restoring it.
+
+### **3.9 Correlating Direct and I2C Measurements** {.page-break}
+
+The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes it directly, while the onboard ADC and averaging window produce the DDP sample. Compare the two at stable light levels before evaluating step response.
+
+| Test | Direct SIG observation | I2C observation |
+| --- | --- | --- |
+| Stable dark and bright conditions | Record the two voltages with a high-impedance input. | Record settled raw counts and note which direction increases. |
+| Repeatable change in illumination | Capture the time and direction of the voltage step. | Wait for the selected average to reflect the new illumination. |
+| Change in averaging setting | Verify the fixture and light are unchanged. | Compare settling and noise rather than one immediate sample. |
+| Clamp or saturation check | Look for voltage near an endpoint. | Check whether counts stay near 0 or 4095 across different light levels. |
+| Enclosure check | Repeat after mounting behind the final opening. | Update the application thresholds using the installed optics. |
+
+Record the power rail, sensor orientation, averaging value, and intended measurement units. A normalized percentage or a raw 12-bit count can support application thresholds; comparison to lux requires calibration against a reference in the final assembly.

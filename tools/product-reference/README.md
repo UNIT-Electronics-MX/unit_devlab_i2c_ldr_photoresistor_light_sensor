@@ -15,3 +15,7 @@ From the repository root:
 Pass an output directory as the first argument for local review. The build writes Markdown, DOCX, HTML, and PDF files named `unit_product_reference_v_1_1_0_ue0164_i2c_ldr_photoresistor_light_sensor.*`.
 
 The CI workflow publishes generated files under `docs/hardware/`.
+
+## Figure sizes
+
+Use these widths in chapter image attributes: board views up to 4.25 in, technical drawings 6.2 in, pinouts 5.4 in, block and protocol diagrams 6 in, connection guides 5.8 in, and software screenshots 2.6 in. Limit portrait board views to about 2.6 in high and preserve the original aspect ratio.

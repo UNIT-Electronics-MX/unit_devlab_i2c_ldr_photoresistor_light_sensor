@@ -42,13 +42,13 @@ The released pinout labels a populated 4-pin, 1 mm JST I2C connector. It also ma
 
 The UE0164 topology artwork identifies the layout of this board. Use the product-specific pinout in Chapter 4 for user connections and the dimension drawing in Chapter 6 for mechanical layout. Do not infer circuit values or a complete netlist from the rendered views.
 
-![UE0164 board topology.](../../../hardware/resources/unit_topology_v_1_0_0_ue0164_i2c_ldr_photoresistor_light_sensor.png){width=6.6in}
+![UE0164 board topology.](../../../hardware/resources/unit_topology_v_1_0_0_ue0164_i2c_ldr_photoresistor_light_sensor.png){width=6.2in}
 
 ### **1.6 Board Views** {.section-page}
 
-![UE0164 top view with components.](../../../hardware/resources/unit_top_v_1_0_ue0164_i2c_ldr_light_sensor_3d.png){width=4.6in}
+![UE0164 top view with components.](../../../hardware/resources/unit_top_v_1_0_ue0164_i2c_ldr_light_sensor_3d.png){width=4.25in}
 
-![UE0164 bottom view.](../../../hardware/resources/unit_btm_v_1_0_ue0164_i2c_ldr_light_sensor_3d.png){width=4.6in}
+![UE0164 bottom view.](../../../hardware/resources/unit_btm_v_1_0_ue0164_i2c_ldr_light_sensor_3d.png){width=4.25in}
 
 ### **1.7 Handling** {.section-page}
 
