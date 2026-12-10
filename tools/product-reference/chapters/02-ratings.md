@@ -12,7 +12,7 @@ that require application-specific verification.
 |---|---|---:|---:|---:|---|
 | `VCC` | Module supply voltage | — | 3.3 or 5 | — | V |
 | `VI2C` | I2C logic-high and pull-up voltage | — | `VCC` | — | V |
-| `fSCL` | I2C clock frequency | 100 | — | 400 | kHz |
+| `fSCL` | I2C standard/fast clock | 100 | — | 400 | kHz |
 | `VSIG` | Analog sensor signal voltage range at the `SIG` pad | — | Not specified | — | V |
 | `ICC` | Module supply current | — | Not specified | — | mA |
 | `TA` | Module ambient operating temperature | Not specified | — | Not specified | °C |
@@ -26,11 +26,10 @@ the module supply, so the host must tolerate the actual bus voltage. When the
 module operates at 5 V with a 3.3 V host, bidirectional level translation may
 be required.
 
-The analog sensor signal range at the `SIG` pad requires analog-stage verification and measurement.
+The Rev 1.0 divider uses R9 (10 kΩ) from VCC to `SIG` and the GT36537 from `SIG` to ground. Closing `SNS` connects C4 (1 µF) from the signal to ground. The expected divider voltage falls as illumination lowers the LDR resistance. Verify the actual signal range in the final setup.
 Module current consumption must include the controller, indicators, pull-ups,
 and sensor load. The complete-module ambient-temperature range has not been
-qualified. I2C pull-up resistance, bus capacitance, and complete-module
-absolute maximum ratings are also not specified.
+qualified. The schematic shows 10 kΩ pull-ups to `VCC` on SDA and SCL (R2 and R3). Bus capacitance and complete-module absolute maximum ratings still require verification.
 
 ### **2.2 Digital Interface and Firmware Characteristics**
 
@@ -52,20 +51,19 @@ commands and transaction sequences are provided in Chapter 3.
 
 ### **2.3 Onboard Interface Controller**
 
-The onboard controller acquires the analog output of the GT36537 LDR divider and provides
-the processed sensor data through the module's I2C interface. The controller is
-not exposed as a general-purpose microcontroller and is not intended for
-user programming.
-
-| Feature | Module implementation |
+| Parameter | PY32F003L24D6TR |
 |---|---|
-| Internal controller | 32-bit Arm Cortex-M0+ |
-| Sensor acquisition | 12-bit ADC |
-| User digital interface | I2C |
-| I2C addressing | 7-bit addressing |
-| Supported I2C clock | 100 kHz and 400 kHz |
-| Direct sensor access | `SIG` pad (analog sensor signal) |
-| Programming and debugging | Reserved for factory use |
+| Core and memory | Arm Cortex-M0+, 16 KB Flash and 2 KB SRAM |
+| Controller operating supply | 1.7 to 5.5 V for the x6 device |
+| Controller ambient operating temperature | −40 to +85 °C for the x6 device |
+| I2C peripheral | Standard-mode 100 kHz and Fast-mode 400 kHz, 7-bit addressing |
+| Application path | PA2/ADC_IN2 acquires the GT36537 divider and publishes 12-bit codes over I2C. |
+
+The supply and temperature limits above apply to the controller. The schematic, sensor or load limits, and board qualification determine the conditions for the assembled module.
+
+The reviewed firmware profile configures 400 kHz and refreshes the 12-bit ADC sample approximately every 20 ms.
+
+The common DevLab Arduino stack uses `DevLabDDP` for device identity, capabilities, and command encoding, and `DevLab_Interface` for the host transport over Arduino `Wire`. Use the module library when one is provided. Standalone sketches can also issue the same DDP commands through `Wire`. A host clock setting or an address acknowledgment does not qualify the board or identify the firmware. See Chapter 8 for the host libraries and the firmware revision used for the profile.
 
 ### **2.4 Module-Level Characteristics**
 
@@ -78,7 +76,7 @@ implementation and are described in the preceding sections.
 | Digital interface | I2C, 7-bit slave |
 | Factory I2C address | `0x26` |
 | Configurable I2C address range | `0x08` to `0x77` |
-| I2C clock frequency | 100 kHz to 400 kHz |
+| I2C clock modes | 100 kHz standard mode and 400 kHz fast mode |
 | Sensor acquisition | 12-bit ADC |
 | Raw digital output | 0 to 4095 |
 | ADC update interval | Approximately 20 ms |
@@ -103,4 +101,4 @@ complete module.
 5. During normal operation, use the I2C connection points only for I2C communication. The same physical signals are shared with the controller's factory programming and debugging functions; SWD is not provided as a separate user interface.
 6. Do not attempt firmware replacement or external debugging through the I2C connection points. Programming, debugging, and reset functions are reserved for manufacturer use and factory diagnostics.
 7. Remove power before cutting, soldering, or reworking the I2C disable bridge or optional connector positions.
-8. Verify the product-specific schematic when released, component specifications, and interface documentation before production integration.
+8. Verify the released module schematic, component specifications, and interface documentation before production integration.

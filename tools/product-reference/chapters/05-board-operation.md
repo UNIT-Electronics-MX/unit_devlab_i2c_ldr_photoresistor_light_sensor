@@ -174,8 +174,7 @@ adc0=<value from 0 to 4095> percent=<0.0 to 100.0>
 ```
 
 The readings are raw ADC values. They indicate relative light level and must
-not be interpreted directly as lux. Whether the value rises or falls with more
-light depends on which end of the voltage divider carries the LDR; use
+not be interpreted directly as lux. On the Rev 1.0 divider, raw counts are expected to fall with more light. Use
 `serialLightReadInverted` if a value that rises with light is preferred.
 
 ### **5.6 Troubleshooting** {.section-page}

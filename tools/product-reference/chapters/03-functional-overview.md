@@ -17,8 +17,8 @@ Ambient light changes the GT36537 LDR resistance, and the voltage divider turns 
 
 **Figure 3.1 — Functional block diagram.** `SIG` names the physical pad; the
 analog sensor signal is the voltage it carries. The `SNS` (JP5) and `I2C` (JP1)
-solder links are drawn at the blocks they affect according to the released
-pinout; their exact position in the signal path is pending the schematic. The
+solder links add C4 to the divider output and connect the signal to PA2,
+respectively, in the Rev 1.0 schematic. The
 factory programming/debug interface and the expansion pads are reserved and not
 shown (Section 3.8).
 
@@ -47,9 +47,10 @@ are connected. The following table is informational guidance.
 
 ### **3.3 Digital Light Measurement**
 
-The onboard ADC produces an unsigned 12-bit value. Whether the value rises or
-falls with more light depends on which end of the voltage divider carries the
-LDR, under the actual supply, optical, and mechanical conditions.
+The onboard ADC produces an unsigned 12-bit value. The Rev 1.0 schematic has
+R9 from `VCC` to `SIG` and the LDR from `SIG` to ground. As light lowers
+LDR resistance, `SIG` voltage and the raw count are expected to fall. Check
+the trend on the assembled board under the intended optical conditions.
 
 | Measurement property | Value |
 |---|---:|
@@ -160,8 +161,8 @@ state. Readings are only available after a successful `begin` call.
 | `protocol()` | Access to the underlying DDP master for direct commands | DDP |
 | `bus()` | Access to the underlying DevLab Interface bus object | DevLab Interface |
 
-The inverted functions are useful when the reading falls as light increases,
-which depends on which end of the voltage divider carries the LDR.
+The inverted functions provide a reading that rises with light for the
+divider shown in the Rev 1.0 schematic.
 
 Complete usage examples and installation steps are in Chapter 5.
 
