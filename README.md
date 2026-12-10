@@ -17,10 +17,9 @@ The module also includes a dedicated header for direct access to the **raw senso
 
 ### Quick Setup
 
-[<img src="https://img.shields.io/badge/Product%20Wiki-blue?style=for-the-badge" alt="Product Wiki">]()
+[<img src="https://img.shields.io/badge/Hardware%20Guide-blue?style=for-the-badge" alt="Hardware Guide">](hardware/README.md)
 [<img src="https://img.shields.io/badge/Datasheet-green?style=for-the-badge" alt="Datasheet">](docs/hardware/unit_product_reference_v_1_1_0_ue0164_i2c_ldr_photoresistor_light_sensor.pdf)
-[<img src="https://img.shields.io/badge/Buy%20Now-orange?style=for-the-badge" alt="Buy Now">]()
-[<img src="https://img.shields.io/badge/Getting%20Started-purple?style=for-the-badge" alt="Getting Started">](software/README.md)
+[<img src="https://img.shields.io/badge/Getting%20Started-purple?style=for-the-badge" alt="Getting Started">](tools/product-reference/chapters/05-board-operation.md)
 
 </div>
 
@@ -69,21 +68,6 @@ This architecture provides two ways to work with the sensor:
 - Educational and prototyping applications.
 - Sensor characterization using the RAW signal output.
 - Integration into I2C sensor networks.
-
-
-## Resources
-
-- [Schematic diagram](hardware/unit_sch_v_1_0_0_ue0164_devlab_i2c_ldr_sensor.pdf)
-
-The [UE0164 pinout, board views, topology and dimension drawings](hardware/resources)
-are available for this module, along with [CAD models](hardware/mechanics).
-The [UE0164 Rev 1.0.0 schematic](hardware/unit_sch_v_1_0_0_ue0164_devlab_i2c_ldr_sensor.pdf) is available.
-Electrical limits not specified in the drawing remain to be confirmed.
-
-- Firmware: [`unit_firmware_i2c_gt36537_py32`](https://github.com/UNIT-Electronics-Labs/unit_firmware_i2c_gt36537_py32)
-- Arduino library: [`unit_devlab_gt36537_library`](https://github.com/UNIT-Electronics-MX/unit_devlab_gt36537_library) (`DevLab_GT365xx`)
-- Protocol: [`DevLabDDP`](https://github.com/UNIT-Electronics-MX/unit_devlab_ddp_library)
-- [Software examples in this repository](software)
 
 
 ## 📝 License
