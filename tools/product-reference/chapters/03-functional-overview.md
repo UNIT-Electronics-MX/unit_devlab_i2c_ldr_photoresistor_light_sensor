@@ -127,6 +127,8 @@ The I2C address, averaging selection, and pulse duration are retained after a
 power cycle. Changing a stored value should be an occasional configuration
 operation rather than part of the normal measurement loop.
 
+For firmware compatibility with older hosts, the documented legacy aliases `0xDC` and `0xDD` map to averaging selectors `0x62` and `0x63`. The legacy ADC selectors `0x56` / `0xD8` read the high four bits and `0x57` / `0xD9` read the low byte. For new hosts, use `0x60` or `0x80` to obtain both bytes of one sample in a single response.
+
 ### **3.6 Arduino Library Functions**
 
 The `DevLab_GT365xx` class combines two layers into single calls. DevLab
@@ -195,9 +197,11 @@ Two expansion pads are reserved and have no current user function. The I2C
 disable bridge is intended for applications that require the analog path
 without active I2C operation; remove power before cutting or restoring it.
 
-### **3.9 Correlating Direct and I2C Measurements**
+### **3.9 Light Signal Integration**
 
-The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes it directly, while the onboard ADC and averaging window produce the DDP sample. Compare the two at stable light levels before evaluating step response.
+The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes it directly, while the onboard ADC and averaging window produce the DDP sample. With the Rev 1.0 divider, both readings fall as light increases. Compare the two at stable light levels before evaluating step response.
+
+#### **3.9.1 Correlating Direct and I2C Measurements**
 
 | Test | Direct SIG observation | I2C observation |
 | --- | --- | --- |
@@ -208,3 +212,76 @@ The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes 
 | Enclosure check | Repeat after mounting behind the final opening. | Update the application thresholds using the installed optics. |
 
 Record the power rail, sensor orientation, averaging value, and intended measurement units. A normalized percentage or a raw 12-bit count can support application thresholds; comparison to lux requires calibration against a reference in the final assembly.
+
+#### **3.9.2 SNS and I2C Solder Links**
+
+Two solder links shape the signal paths. `SNS` (JP5) adds C4 to the divider output. `I2C` (JP1) connects the signal to the controller input PA2. Remove power before opening or closing either link.
+
+| Configuration | Direct SIG | I2C implication |
+| --- | --- | --- |
+| Both links closed (factory) | Filtered divider voltage | The controller samples the filtered signal and DDP readings follow the light level. |
+| `SNS` open | Unfiltered divider voltage; faster and noisier | DDP readings follow the light with more sample-to-sample noise. |
+| `I2C` open | Available | The DDP reading no longer follows the sensor, even if the module still acknowledges on the bus. |
+| Using both readouts | Common ground and a high-impedance host input | Compare settled values before comparing transient timing. |
+
+If `SIG` follows the light but the DDP value does not, check `I2C` link continuity with power removed before troubleshooting firmware.
+
+### **3.10 Host Application Behavior**
+
+#### **3.10.1 Polling, Averaging, and Thresholds**
+
+The controller updates its sample approximately every 20 ms, independently of host reads. Choose the averaging window for the required response, then choose a poll interval for the reporting rate.
+
+| Application need | Averaging | Host policy |
+| --- | --- | --- |
+| Fast detection of light changes | 1 or 4 samples | Poll often enough to observe the step; expect more sample-to-sample noise. |
+| General monitoring | 8 or 16 samples | Poll at the reporting rate used by the application. |
+| Threshold switching, such as day/night | 16 or 24 samples | Use separate on and off thresholds and require the condition for several consecutive samples. |
+| Reading that rises with light | Any | Use `readInvertRaw()` or `readInvertPercentage()` instead of inverting in several places. |
+
+Set thresholds from raw counts measured in the final enclosure. The LDR response is nonlinear and slower than a photodiode, so measure the complete response to a repeatable light step in both directions.
+
+#### **3.10.2 Handling Invalid Reads**
+
+The library read functions return `false` when no valid sample was obtained. Use the output value only on success. A failed read must not be interpreted as a light level.
+
+| Event | Application handling |
+| --- | --- |
+| Valid sample | Use the value and update the threshold state. |
+| Invalid sample | Report the communication problem and retain the last valid value for diagnosis. |
+| Read stream recovers | Wait for a complete averaging window before re-evaluating thresholds. |
+| Repeated failures | Use a bounded retry, then call `beginRecovered()` and verify Device ID `0x0106` again. |
+| Valid sample at `0` or `4095` | Treat as a possible obstruction or saturation, not a communication fault. |
+
+Log errors separately from light readings. Otherwise a printed error may be mistaken for a change in illumination.
+
+### **3.11 Bench Verification**
+
+#### **3.11.1 Light Response Acceptance Check**
+
+Compare the paths in a controlled sequence with both solder links closed. Use a repeatable light source and keep the sensor position fixed between steps.
+
+| Step | Stimulus | Expected result |
+| --- | --- | --- |
+| 1 | Power the verified setup and run the Section 5 example. | Device ID `0x0106` is reported at `0x26`. |
+| 2 | Cover the sensor. | `SIG` voltage and raw count settle at their highest values in the sequence. |
+| 3 | Expose the sensor to stable room light. | Both readings fall and settle. |
+| 4 | Apply a brighter, repeatable light source. | Both readings fall further without remaining fixed at `0`. |
+| 5 | Change averaging from 1 to 16 samples and repeat step 3. | Settling takes longer and sample-to-sample noise decreases. |
+| 6 | Power-cycle the module. | Address, averaging, and pulse time are retained. |
+
+If a check fails, make one change at a time. Confirm wiring, supply, solder links, device identity, and application interpretation independently.
+
+#### **3.11.2 Support Capture and Handoff**
+
+Report the optical condition and the actual I2C result for the same measurement. Include timing information when the issue concerns slow response or unstable readings.
+
+| Record | What to include |
+| --- | --- |
+| Module and host | UE0164 revision, host board, bus pins, and clock. |
+| Electrical path | Supply level, common ground, `SNS` and `I2C` link states, and `SIG` measurement. |
+| DDP path | Configured address, observed Device ID, firmware version, raw value, and success status. |
+| Measurement settings | Averaging, poll interval, inverted or direct reading, and any host filtering or thresholds. |
+| Optical conditions | Light source, distance, sensor orientation, and enclosure window. |
+
+Compare against Section 5 before changing the board or driver. Bus wiring, identity, and the analog light path can be verified independently.
