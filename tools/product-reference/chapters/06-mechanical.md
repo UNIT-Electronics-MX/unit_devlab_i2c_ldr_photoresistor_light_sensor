@@ -1,7 +1,6 @@
 ## **6 Mechanical Information**
 
-The supplied board views identify the component and underside layouts of the UE0164 I2C LDR Photoresistor Light Sensor.
-Use the labeled drawings for fit checks; do not infer dimensions by scaling a render.
+The light-sensitive surface requires a clear optical path. Nearby indicators and reflections from the enclosure can affect the measured level.
 
 ### **6.1 Top View** {.section-page}
 
@@ -14,6 +13,3 @@ Use the labeled drawings for fit checks; do not infer dimensions by scaling a re
 ### **6.3 Board Dimensions** {.section-page}
 
 ![UE0164 I2C LDR Photoresistor Light Sensor dimension drawing.](../../../hardware/resources/unit_dimensions_v_1_0_0_ue0164_i2c_ldr_photoresistor_light_sensor.png){width=6.2in}
-
-Use the dimensions printed on the supplied drawing. PCB thickness, component heights,
-connector clearance, and manufacturing tolerances require separate verification.

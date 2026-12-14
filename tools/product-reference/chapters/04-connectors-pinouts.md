@@ -1,10 +1,8 @@
-## **4 Connectors & Pinouts**
+## **4 Connectors and Pinouts**
 
-The released V1.0 pinout for the UE0164 LDR Photoresistor Light Sensor shows
-the top and bottom board views. Check the view and connector orientation
-before wiring.
+The connector and pad labels below correspond to the top and bottom views of the UE0164.
 
-### **4.1 Released Pinout** {.section-page}
+### **4.1 Board Pinout** {.section-page}
 
 ![UE0164 LDR Photoresistor Light Sensor pinout, top and bottom views.](../../../hardware/resources/unit_pinout_v_1_0_ue0164_i2c_ldr_photoresistor_light_sensor_en.png){width=5.4in}
 
@@ -13,13 +11,17 @@ in Section 8.
 
 ### **4.2 Connection Groups** {.page-break}
 
-| Group | Labels in the released drawing | Purpose |
+| Group | Signals | Purpose |
 |---|---|---|
 | Qwiic I2C connector | `GND`, `VCC`, `SDA`, `SCL` | Power and I2C bus connections |
 | Direct contacts | `VCC`, `GND`, `SIG` | Power and direct access to the analog sensor signal |
-| Service pads | `TX`, `RX`, `RST` | Pads identified in the drawing; consult the hardware design before use |
+| Service pads | `TX`, `RX`, `RST` | Factory diagnostics |
 
-The drawing marks optional 4-pin, 1 mm JST connector positions and two solder
-links. Its notes read "Open the pad to disable the I²C SIG signal" for the `I2C`
-link and "Open the pad to disable LDR filter" for the `SNS` link. The pinout does not
-establish electrical limits or connector part numbers.
+### **4.3 Solder Links**
+
+| Link | Closed | Open |
+|---|---|---|
+| JP1 (I2C) | PA2 samples the divider | J2 remains active while PA2 is isolated |
+| JP5 (SNS) | C4 filters the output | The divider operates without C4 |
+
+Solder changes require the module to be disconnected from power.

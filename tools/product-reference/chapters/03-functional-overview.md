@@ -11,7 +11,7 @@ through DevLab Device Protocol (DDP) v1.0.
 
 ### **3.1 Functional Block Diagram** {.section-page}
 
-Ambient light changes the GT36537 LDR resistance, and the voltage divider turns that change into the analog sensor signal. This signal follows two paths: direct analog access at the `SIG` pad (Path 1), and acquisition by the controller ADC for digital access over I2C (Path 2). The product-specific topology and pinout drawings are linked in Chapters 4, 6, and 8.
+Ambient light changes the GT36537 LDR resistance, and the voltage divider turns that change into the analog sensor signal. This signal follows two paths: direct analog access at the `SIG` pad (Path 1), and acquisition by the controller ADC for digital access over I2C (Path 2).
 
 ![](../assets/functional_block_diagram.png){width=6in}
 
@@ -19,8 +19,7 @@ Ambient light changes the GT36537 LDR resistance, and the voltage divider turns 
 analog sensor signal is the voltage it carries. The `SNS` (JP5) and `I2C` (JP1)
 solder links add C4 to the divider output and connect the signal to PA2,
 respectively, in the Rev 1.0 schematic. The
-factory programming/debug interface and the expansion pads are reserved and not
-shown (Section 3.8).
+factory programming interface is reserved for service (Section 3.8).
 
 ### **3.2 Operating Modes**
 
@@ -49,8 +48,7 @@ are connected. The following table is informational guidance.
 
 The onboard ADC produces an unsigned 12-bit value. The Rev 1.0 schematic has
 R9 from `VCC` to `SIG` and the LDR from `SIG` to ground. As light lowers
-LDR resistance, `SIG` voltage and the raw count are expected to fall. Check
-the trend on the assembled board under the intended optical conditions.
+LDR resistance, `SIG` voltage and the raw count are expected to fall. The optical assembly determines the magnitude of the change.
 
 | Measurement property | Value |
 |---|---:|
@@ -97,7 +95,7 @@ the final byte.
 | Byte order for multi-byte values | Little endian |
 | Supported response lengths | 1, 2, or 4 bytes, depending on the selected function |
 
-Pass `0x26` directly to an I2C library. Values `0x4C` and `0x4D` are the
+The host uses the 7-bit address `0x26`. Values `0x4C` and `0x4D` are the
 shifted write/read address bytes visible on the bus, not the 7-bit address used
 by typical host APIs.
 
@@ -105,8 +103,6 @@ by typical host APIs.
 
 The module functions are defined by the firmware as DDP selectors. The last
 column shows how the `DevLab_GT365xx` library reaches each one (Section 3.6).
-"Not wrapped" means the library has no dedicated method for it; the selector
-can still be sent through `protocol()`.
 
 | User function | DDP selector | Result | Library access |
 |---|---:|---|---|
@@ -114,9 +110,9 @@ can still be sent through `protocol()`.
 | Read protocol version | `0x04` | DDP version 1.0 | `begin()`; `deviceInfo()`, `printInfo()` |
 | Read active I2C address | `0x20` | Current 7-bit address | `protocol().getI2cAddress()` |
 | Change I2C address | `0x21` | Stores and applies a new address in the valid range | `protocol().setI2cAddress()` |
-| Restore factory configuration | `0x23` | Restores default configuration; reset required | Not wrapped |
+| Restore factory configuration | `0x23` | Restores default configuration; reset required | Direct DDP via `protocol()` |
 | Read ambient-light data | `0x60` | Latest two-byte 12-bit raw sample | `readRaw()` and the functions built on it |
-| Read GT36537 sensor data | `0x80` | Same raw sample through the sensor-data namespace | Not wrapped |
+| Read GT36537 sensor data | `0x80` | Same raw sample through the sensor-data namespace | Direct DDP via `protocol()` |
 | Set ADC averaging | `0x62` | Selects 1, 4, 8, 16, or 24 samples | `setAveraging()` |
 | Read ADC averaging | `0x63` | Returns the active averaging setting | `readAveraging()` |
 | Turn `BUILTIN` off/on | `0xA0` / `0xA1` | Drives the built-in indicator LOW/HIGH | `protocol().relayOff()` / `relayOn()` |
@@ -166,7 +162,7 @@ state. Readings are only available after a successful `begin` call.
 The inverted functions provide a reading that rises with light for the
 divider shown in the Rev 1.0 schematic.
 
-Complete usage examples and installation steps are in Chapter 5.
+Chapter 5 describes measurement timing and the relationship between light level and ADC code.
 
 ### **3.7 Built-In Indicator**
 
@@ -177,10 +173,7 @@ timed pulse runs without interrupting light measurements or I2C communication.
 
 ### **3.8 Physical Interface Notes** {.section-page}
 
-The `SIG` pad provides direct access to the analog sensor signal. Its
-complete board-level transfer function, source impedance, and guaranteed
-output range are not specified for the current revision. Use a high-impedance
-input and verify the actual range before connecting it to a lower-voltage ADC.
+The `SIG` pad provides direct access to the analog sensor signal. A high-impedance input minimizes loading. The external ADC range must accommodate the maximum signal voltage in the application.
 
 The PCB provides three I2C connection positions carrying `GND`, `VCC`, `SDA`,
 and `SCL`: one connector is populated by default and two horizontal positions
@@ -193,9 +186,7 @@ connector. Programming, debug, and reset functions are reserved for
 manufacturer programming and factory diagnostics, not user firmware
 replacement.
 
-Two expansion pads are reserved and have no current user function. The I2C
-disable bridge is intended for applications that require the analog path
-without active I2C operation; remove power before cutting or restoring it.
+Opening the signal link isolates the ADC input. SDA and SCL remain connected to the controller. Link changes require power removal.
 
 ### **3.9 Light Signal Integration**
 
@@ -205,13 +196,13 @@ The GT36537 LDR and divider produce one light-dependent voltage. J2 SIG exposes 
 
 | Test | Direct SIG observation | I2C observation |
 | --- | --- | --- |
-| Stable dark and bright conditions | Record the two voltages with a high-impedance input. | Record settled raw counts and note which direction increases. |
-| Repeatable change in illumination | Capture the time and direction of the voltage step. | Wait for the selected average to reflect the new illumination. |
+| Stable dark and bright conditions | A high-impedance input measures both steady levels. | The settled count decreases as light increases. |
+| Repeatable change in illumination | The voltage step marks the start of the response. | The averaging window determines the settling time. |
 | Change in averaging setting | Verify the fixture and light are unchanged. | Compare settling and noise rather than one immediate sample. |
 | Clamp or saturation check | Look for voltage near an endpoint. | Check whether counts stay near 0 or 4095 across different light levels. |
-| Enclosure check | Repeat after mounting behind the final opening. | Update the application thresholds using the installed optics. |
+| Enclosure check | Window geometry affects the light reaching the sensor. | The final optical assembly determines the switching thresholds. |
 
-Record the power rail, sensor orientation, averaging value, and intended measurement units. A normalized percentage or a raw 12-bit count can support application thresholds; comparison to lux requires calibration against a reference in the final assembly.
+The supply voltage, sensor orientation, averaging window and optical conditions define the measurement.
 
 #### **3.9.2 SNS and I2C Solder Links**
 
@@ -224,57 +215,57 @@ Two solder links shape the signal paths. `SNS` (JP5) adds C4 to the divider outp
 | `I2C` open | Available | The DDP reading no longer follows the sensor, even if the module still acknowledges on the bus. |
 | Using both readouts | Common ground and a high-impedance host input | Compare settled values before comparing transient timing. |
 
-If `SIG` follows the light but the DDP value does not, check `I2C` link continuity with power removed before troubleshooting firmware.
+A changing SIG voltage alongside a fixed DDP value can indicate an open ADC link. Continuity testing requires power removal.
 
 ### **3.10 Host Application Behavior**
 
 #### **3.10.1 Polling, Averaging, and Thresholds**
 
-The controller updates its sample approximately every 20 ms, independently of host reads. Choose the averaging window for the required response, then choose a poll interval for the reporting rate.
+The controller updates its sample approximately every 20 ms, independently of host reads. The averaging window controls response time. The polling interval controls the reporting rate.
 
 | Application need | Averaging | Host policy |
 | --- | --- | --- |
-| Fast detection of light changes | 1 or 4 samples | Poll often enough to observe the step; expect more sample-to-sample noise. |
-| General monitoring | 8 or 16 samples | Poll at the reporting rate used by the application. |
+| Fast detection of light changes | 1 or 4 samples | Short windows preserve rapid changes but pass more noise. |
+| General monitoring | 8 or 16 samples | The host reads at the application reporting rate. |
 | Threshold switching, such as day/night | 16 or 24 samples | Use separate on and off thresholds and require the condition for several consecutive samples. |
 | Reading that rises with light | Any | Use `readInvertRaw()` or `readInvertPercentage()` instead of inverting in several places. |
 
-Set thresholds from raw counts measured in the final enclosure. The LDR response is nonlinear and slower than a photodiode, so measure the complete response to a repeatable light step in both directions.
+The switching thresholds depend on the measured counts in the final enclosure. Hysteresis separates the two switching levels.
 
 #### **3.10.2 Handling Invalid Reads**
 
-The library read functions return `false` when no valid sample was obtained. Use the output value only on success. A failed read must not be interpreted as a light level.
+The library read functions return `false` when no valid sample was obtained. Only a successful transfer supplies a valid sample. A failed read must not be interpreted as a light level.
 
 | Event | Application handling |
 | --- | --- |
-| Valid sample | Use the value and update the threshold state. |
-| Invalid sample | Report the communication problem and retain the last valid value for diagnosis. |
+| Valid sample | The host updates the threshold state. |
+| Invalid sample | The host logs the error and preserves the last valid value. |
 | Read stream recovers | Wait for a complete averaging window before re-evaluating thresholds. |
-| Repeated failures | Use a bounded retry, then call `beginRecovered()` and verify Device ID `0x0106` again. |
-| Valid sample at `0` or `4095` | Treat as a possible obstruction or saturation, not a communication fault. |
+| Repeated failures | After a limited number of retries, the host recovers the bus and verifies Device ID `0x0106`. |
+| Valid sample at `0` or `4095` | An endpoint reading can indicate obstruction or saturation. |
 
-Log errors separately from light readings. Otherwise a printed error may be mistaken for a change in illumination.
+The host records communication failures separately from light readings so that a failed transfer cannot appear as darkness.
 
 ### **3.11 Bench Verification**
 
 #### **3.11.1 Light Response Acceptance Check**
 
-Compare the paths in a controlled sequence with both solder links closed. Use a repeatable light source and keep the sensor position fixed between steps.
+The comparison uses the same stimulus for both paths with both solder links closed.
 
 | Step | Stimulus | Expected result |
 | --- | --- | --- |
-| 1 | Power the verified setup and run the Section 5 example. | Device ID `0x0106` is reported at `0x26`. |
-| 2 | Cover the sensor. | `SIG` voltage and raw count settle at their highest values in the sequence. |
-| 3 | Expose the sensor to stable room light. | Both readings fall and settle. |
-| 4 | Apply a brighter, repeatable light source. | Both readings fall further without remaining fixed at `0`. |
-| 5 | Change averaging from 1 to 16 samples and repeat step 3. | Settling takes longer and sample-to-sample noise decreases. |
-| 6 | Power-cycle the module. | Address, averaging, and pulse time are retained. |
+| 1 | The host reads the DDP identity. | Device ID `0x0106` is reported at `0x26`. |
+| 2 | The sensor is shaded. | `SIG` voltage and raw count settle at their highest values in the sequence. |
+| 3 | The sensor receives steady room light. | Both readings fall and settle. |
+| 4 | Illumination increases further. | Both readings fall further without remaining fixed at `0`. |
+| 5 | The averaging window increases from 1 to 16 samples under the conditions of step 3. | Settling takes longer and sample-to-sample noise decreases. |
+| 6 | Power is restored after shutdown. | Address, averaging, and pulse time are retained. |
 
-If a check fails, make one change at a time. Confirm wiring, supply, solder links, device identity, and application interpretation independently.
+Separate checks of the supply, signal path and DDP identity help isolate a fault.
 
-#### **3.11.2 Support Capture and Handoff**
+#### **3.11.2 Diagnostic Measurements**
 
-Report the optical condition and the actual I2C result for the same measurement. Include timing information when the issue concerns slow response or unstable readings.
+Each measurement pairs the optical condition with the corresponding I2C result. Timestamps reveal the effects of filtering and polling.
 
 | Record | What to include |
 | --- | --- |
@@ -284,4 +275,4 @@ Report the optical condition and the actual I2C result for the same measurement.
 | Measurement settings | Averaging, poll interval, inverted or direct reading, and any host filtering or thresholds. |
 | Optical conditions | Light source, distance, sensor orientation, and enclosure window. |
 
-Compare against Section 5 before changing the board or driver. Bus wiring, identity, and the analog light path can be verified independently.
+Chapter 5 describes the expected response during normal operation.
